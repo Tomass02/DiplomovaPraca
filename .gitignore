@@ -5,3 +5,4 @@ obj
 *.sql
 Documentation/ProcesVyhladavania/Scripts/*
 *.jar
+testenv.json

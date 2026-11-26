@@ -28,6 +28,7 @@ const int OpenSearchHostPort = 9201;
 const int OpenSearchApiContainerPort = 9200;
 const int OpenSearchPerfAnalyzerPort = 9600;
 const int OpenSearchDashboardsPort = 5601;
+const int SqlPort = 1433;
 const string OpenSearchIndexName = "klient";
 const string SqlJdbcConnectionString = "jdbc:sqlserver://sqlserver:1433;databaseName=master;encrypt=false;trustServerCertificate=true";
 
@@ -36,7 +37,7 @@ var builder = DistributedApplication.CreateBuilder(args);
 // ***************** SQL Server ***************************
 var sqlPassword = builder.AddParameter("sql-password", secret: true);
 
-var sqlServer = builder.AddSqlServer("sqlserver", password: sqlPassword)
+var sqlServer = builder.AddSqlServer("sqlserver", password: sqlPassword, port: SqlPort)
     .WithLifetime(ContainerLifetime.Persistent)
     .WithDataVolume();
 
