@@ -5,3 +5,5 @@ obj
 *.sql
 Documentation/ProcesVyhladavania/Scripts/*
 *.jar
+*.gem
+appsettings.Development.json
