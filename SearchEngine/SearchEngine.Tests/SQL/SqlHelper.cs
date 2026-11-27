@@ -347,6 +347,30 @@ internal static class SqlHelper
 
     private static string Format(double? value) =>
         value?.ToString("F3", CultureInfo.InvariantCulture) ?? "";
+
+
+
+    public static int GetUniqueIdentifiersCount()
+    {
+        var value = Environment.GetEnvironmentVariable("UNIQUE_IDENTIFIERS_COUNT");
+        return int.TryParse(value, out var count) && count > 0 ? count : 1;
+    }
+
+    public static int GetRequestCount()
+    {
+        var value = Environment.GetEnvironmentVariable("REQUEST_COUNT");
+        return int.TryParse(value, out var count) && count > 0 ? count : 1;
+    }
+
+    public static string GetConnectionString()
+    {
+        TestEnvironment.Load();
+        var connectionString = Environment.GetEnvironmentVariable("SQL_CONNECTION_STRING");
+        if (string.IsNullOrWhiteSpace(connectionString))
+            Assert.Inconclusive("Nastavte SQL_CONNECTION_STRING alebo nakonfigurujte testenv.json.");
+
+        return connectionString!;
+    }
 }
 
 internal sealed record SqlSearchRequest(

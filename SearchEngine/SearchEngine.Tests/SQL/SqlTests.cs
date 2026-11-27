@@ -16,37 +16,37 @@ public sealed class SqlTests
 
     /// <summary>Overí vyhľadanie klienta podľa rodného čísla.</summary>
     [TestMethod]
-    public Task VyhladavaniePodlaRodnehoCislaAsync() => RunSearchScenarioAsync("rodne_cislo", GetUniqueIdentifiersCount(), GetRequestCount());
+    public Task VyhladavaniePodlaRodnehoCislaAsync() => RunSearchScenarioAsync("rodne_cislo", SqlHelper.GetUniqueIdentifiersCount(), SqlHelper.GetRequestCount());
 
     /// <summary>Overí vyhľadanie klienta podľa IČO.</summary>
     [TestMethod]
-    public Task VyhladavaniePodlaIcoAsync() => RunSearchScenarioAsync("ico", GetUniqueIdentifiersCount(), GetRequestCount());
+    public Task VyhladavaniePodlaIcoAsync() => RunSearchScenarioAsync("ico", SqlHelper.GetUniqueIdentifiersCount(), SqlHelper.GetRequestCount());
 
     /// <summary>Overí vyhľadanie klienta podľa identifikátora klienta.</summary>
     [TestMethod]
-    public Task VyhladavaniePodlaKlientIdAsync() => RunSearchScenarioAsync("klient_id", GetUniqueIdentifiersCount(), GetRequestCount());
+    public Task VyhladavaniePodlaKlientIdAsync() => RunSearchScenarioAsync("klient_id", SqlHelper.GetUniqueIdentifiersCount(), SqlHelper.GetRequestCount());
 
     /// <summary>
     /// Overí vyhľadanie podľa ulice a čísla domu. Mesto procedúra neprijíma ako parameter.
     /// </summary>
     [TestMethod]
-    public Task VyhladavaniePodlaUliceCislaAMestaAsync() => RunSearchScenarioAsync("adresa", GetUniqueIdentifiersCount(), GetRequestCount());
+    public Task VyhladavaniePodlaUliceCislaAMestaAsync() => RunSearchScenarioAsync("adresa", SqlHelper.GetUniqueIdentifiersCount(), SqlHelper.GetRequestCount());
 
     /// <summary>Overí vyhľadanie klienta podľa CNUM.</summary>
     [TestMethod]
-    public Task VyhladavaniePodlaCnumAsync() => RunSearchScenarioAsync("cnum", GetUniqueIdentifiersCount(), GetRequestCount());
+    public Task VyhladavaniePodlaCnumAsync() => RunSearchScenarioAsync("cnum", SqlHelper.GetUniqueIdentifiersCount(), SqlHelper.GetRequestCount());
 
     /// <summary>Overí vyhľadanie klienta podľa telefónneho čísla.</summary>
     [TestMethod]
-    public Task VyhladavaniePodlaTelefonuAsync() => RunSearchScenarioAsync("mobil", GetUniqueIdentifiersCount(), GetRequestCount());
+    public Task VyhladavaniePodlaTelefonuAsync() => RunSearchScenarioAsync("mobil", SqlHelper.GetUniqueIdentifiersCount(), SqlHelper.GetRequestCount());
 
     /// <summary>Overí vyhľadanie klienta podľa e-mailu.</summary>
     [TestMethod]
-    public Task VyhladavaniePodlaEmailuAsync() => RunSearchScenarioAsync("email", GetUniqueIdentifiersCount(), GetRequestCount());
+    public Task VyhladavaniePodlaEmailuAsync() => RunSearchScenarioAsync("email", SqlHelper.GetUniqueIdentifiersCount(), SqlHelper.GetRequestCount());
 
     /// <summary>Overí vyhľadanie klienta podľa IFO.</summary>
     [TestMethod]
-    public Task VyhladavaniePodlaIfoAsync() => RunSearchScenarioAsync("ifo", GetUniqueIdentifiersCount(), GetRequestCount());
+    public Task VyhladavaniePodlaIfoAsync() => RunSearchScenarioAsync("ifo", SqlHelper.GetUniqueIdentifiersCount(), SqlHelper.GetRequestCount());
 
     /// <summary>
     /// Spustí pilotné meranie vyhľadávania klientov cez SQL procedúru.
@@ -54,7 +54,7 @@ public sealed class SqlTests
     [TestMethod]
     public async Task RunSqlSearchBenchmarkAsync()
     {
-        var connectionString = GetConnectionString();
+        var connectionString = SqlHelper.GetConnectionString();
         var settings = SqlBenchmarkSettings.FromEnvironment();
         var runId = $"sql-{DateTimeOffset.UtcNow:yyyyMMdd-HHmmssfff}";
         var outputDirectory = Path.GetFullPath(settings.OutputDirectory);
@@ -97,7 +97,7 @@ public sealed class SqlTests
         if (requestCount <= 0)
             throw new ArgumentOutOfRangeException(nameof(requestCount), "Počet requestov musí byť väčší ako nula.");
 
-        var connectionString = GetConnectionString();
+        var connectionString = SqlHelper.GetConnectionString();
         var measurements = new List<SqlFunctionalMeasurement>();
 
         try
@@ -137,37 +137,5 @@ public sealed class SqlTests
 
         await File.WriteAllTextAsync(outputPath, SqlHelper.WriteFunctionalCsv(measurements), Encoding.UTF8);
         Console.WriteLine($"SQL scenario CSV: {outputPath}");
-    }
-
-    private static async Task WriteUnsupportedScenarioCsvAsync(string scenario, string message)
-    {
-        await WriteFunctionalCsvAsync(scenario, new[]
-        {
-            new SqlFunctionalMeasurement(0, scenario, 0, 0, "inconclusive", message)
-        });
-    }
-
-    private static int GetUniqueIdentifiersCount()
-    {
-        var value = Environment.GetEnvironmentVariable("UNIQUE_IDENTIFIERS_COUNT")
-            ?? Environment.GetEnvironmentVariable("SQL_UNIQUE_IDENTIFIERS_COUNT");
-        return int.TryParse(value, out var count) && count > 0 ? count : 1;
-    }
-
-    private static int GetRequestCount()
-    {
-        var value = Environment.GetEnvironmentVariable("REQUEST_COUNT")
-            ?? Environment.GetEnvironmentVariable("SQL_REQUEST_COUNT");
-        return int.TryParse(value, out var count) && count > 0 ? count : 1;
-    }
-
-    private static string GetConnectionString()
-    {
-        TestEnvironment.Load();
-        var connectionString = Environment.GetEnvironmentVariable("SQL_CONNECTION_STRING");
-        if (string.IsNullOrWhiteSpace(connectionString))
-            Assert.Inconclusive("Nastavte SQL_CONNECTION_STRING alebo nakonfigurujte testenv.json.");
-
-        return connectionString!;
     }
 }
