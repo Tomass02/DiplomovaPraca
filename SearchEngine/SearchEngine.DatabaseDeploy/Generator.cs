@@ -66,6 +66,8 @@ internal static class Generator
         var cnum = GenerateUniqueDigits(6, usedCnums);
         var rodneCislo = BuildRodneCislo(birthDate, isMale);
         var dokladCislo = BuildDokladCislo();
+        var email = $"klient{klientId}@example.com";
+        var telefon = $"+4219{RandomDigits(8)}";
         var createdAt = DateTime.UtcNow.AddDays(-Random.Shared.Next(30, 800));
         var changedAt = createdAt.AddDays(Random.Shared.Next(1, 90)).AddMinutes(Random.Shared.Next(1, 1440));
         var expiryDate = DateOnly.FromDateTime(DateTime.Today).AddYears(Random.Shared.Next(1, 10));
@@ -80,6 +82,8 @@ internal static class Generator
             DatumPrvehoKontaktu: firstContactDate,
             DokladCislo: dokladCislo,
             Pohlavie: gender,
+            Email: email,
+            Telefon: telefon,
             MiestoNarodenia: city,
             DatumZapisu: createdAt,
             DatumPoslednejZmeny: changedAt,
@@ -253,6 +257,8 @@ internal static class Generator
         DateOnly DatumPrvehoKontaktu,
         string DokladCislo,
         string Pohlavie,
+        string Email,
+        string Telefon,
         string MiestoNarodenia,
         DateTime DatumZapisu,
         DateTime DatumPoslednejZmeny,

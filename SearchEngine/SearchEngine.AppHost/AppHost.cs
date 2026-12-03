@@ -6,6 +6,7 @@ string containerImage_OpenSearch_Tag = "3";
 const int OpenSearchHostPort = 9201;
 const int OpenSearchApiContainerPort = 9200;
 const int OpenSearchPerfAnalyzerPort = 9600;
+const string OpenSearchIndexName = "klient";
 
 //open search dashboard
 string containerImage_OpenSearchDashboard = "opensearchproject/opensearch-dashboards";
@@ -20,7 +21,8 @@ var logStashBaseImage = "logstash:9.0.1";
 var logStashInstallOpenSearchPlugin = "true";
 
 //SQL
- string SqlJdbcConnectionString = "jdbc:sqlserver://sqlserver:1433;databaseName=master;encrypt=false;trustServerCertificate=true";
+const int SqlPort = 1433;
+string SqlJdbcConnectionString = "jdbc:sqlserver://sqlserver:1433;databaseName=master;encrypt=false;trustServerCertificate=true";
 string SqlPKBConnectionString = "Data Source=10.5.21.18;Initial Catalog=MAC_E1;Integrated Security=True;Trust Server Certificate=True";
 
 // Prima banka local development: existing SQL Server is used, images come from gitlab.pkb.sk private container registry
@@ -42,7 +44,6 @@ if (isPkb)
 
 Environment.SetEnvironmentVariable("ASPIRE_CONTAINER_RUNTIME", aspire_container_runtime);
 
-const string OpenSearchIndexName = "klient";
 
 var builder = DistributedApplication.CreateBuilder(args);
 
@@ -59,7 +60,7 @@ if (isPkb)
 }
 else
 {
-    sqlServer = builder.AddSqlServer("sqlserver", password: sqlPassword!)
+    sqlServer = builder.AddSqlServer("sqlserver", password: sqlPassword!, port: SqlPort)
         .WithLifetime(ContainerLifetime.Persistent)
         .WithDataVolume();
     sqlConnectionString = sqlServer.Resource.ConnectionStringExpression;
