@@ -4,6 +4,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using SearchEngine.DatabaseDeploy;
 
+
+const int klientCount = 10000;
+
 using var loggerFactory = LoggerFactory.Create(builder =>
 {
     builder
@@ -133,13 +136,13 @@ static bool IsTrue(string? value) =>
 
 static async Task InsertGeneratedDataAsync(DatabaseDeployContext dbContext, ILogger logger)
 {
-    const int klientCount = 1000;
 
     var klienti = Generator.GenerateKlienti(klientCount);
 
     foreach (var klient in klienti)
     {
         await InsertKlientAsync(dbContext, klient);
+        await InsertKlientKontaktAsync(dbContext, klient);
 
         var addressCount = Random.Shared.Next(0, 3);
         var addresses = Generator.GenerateAddres(klient, addressCount);
@@ -149,7 +152,7 @@ static async Task InsertGeneratedDataAsync(DatabaseDeployContext dbContext, ILog
                 await InsertKlientAdresaAsync(dbContext, adresa);
     }
 
-    logger.LogInformation("Inserted {KlientCount} klient records with random 0-2 addresses each.", klientCount);
+    logger.LogInformation("Inserted {KlientCount} klient records with email/mobile contacts and random 0-2 addresses each.", klientCount);
 }
 
 static Task InsertKlientAsync(DatabaseDeployContext dbContext, Generator.KlientData klient)
@@ -213,6 +216,30 @@ VALUES(
         new SqlParameter("@datum_zapisu", klient.DatumZapisu),
         new SqlParameter("@datum_poslednej_zmeny", klient.DatumPoslednejZmeny),
         new SqlParameter("@datum_exspiracie_dokladu", klient.DatumExspiracieDokladu.ToDateTime(TimeOnly.MinValue)));
+}
+
+static Task InsertKlientKontaktAsync(DatabaseDeployContext dbContext, Generator.KlientData klient)
+{
+    const string sql = """
+INSERT INTO [MAC].[dbo].[KLIENT_KONTAKT](
+    klient_id, cnum, klient_kontakt_typ, klient_kontakt_druh, kontakt, poznamka,
+    status, datum_zapisu, zapisal, datum_poslednej_zmeny,
+    zapisal_poslednu_zmenu, stav_spracovania, midas_guid)
+VALUES
+    (@klient_id, @cnum, 3, 1, @email, NULL, 0, @datum_zapisu, '999611',
+        @datum_poslednej_zmeny, '999611', 0, NEWID()),
+    (@klient_id, @cnum, 5, 1, @telefon, NULL, 0, @datum_zapisu, '999611',
+        @datum_poslednej_zmeny, '999611', 0, NEWID());
+""";
+
+    return dbContext.Database.ExecuteSqlRawAsync(
+        sql,
+        new SqlParameter("@klient_id", klient.KlientId),
+        new SqlParameter("@cnum", klient.Cnum),
+        new SqlParameter("@email", klient.Email),
+        new SqlParameter("@telefon", klient.Telefon),
+        new SqlParameter("@datum_zapisu", klient.DatumZapisu),
+        new SqlParameter("@datum_poslednej_zmeny", klient.DatumPoslednejZmeny));
 }
 
 static Task InsertKlientAdresaAsync(DatabaseDeployContext dbContext, Generator.KlientAdresaData adresa)

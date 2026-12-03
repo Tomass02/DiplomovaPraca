@@ -1,0 +1,7 @@
+{
+  "SQL_CONNECTION_STRING": "Server=127.0.0.1,1433;Database=master;User Id=sa;Password=;TrustServerCertificate=True;Encrypt=False",
+  "UNIQUE_IDENTIFIERS_COUNT": "1",
+  "REQUEST_COUNT": "10",
+  "OPENSEARCH_URL": "http://localhost:9201",
+  "OPENSEARCH_INDEX": "klient"
+}
