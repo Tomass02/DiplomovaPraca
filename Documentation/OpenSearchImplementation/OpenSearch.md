@@ -49,6 +49,21 @@ zdrojom údajov pre synchronizáciu a záložné vyhľadávanie.
 
 ![Sekvenčný diagram vyhľadávania v OpenSearch](OpenSearchSequential.png)
 
+## Zostavenie Logstash kontajnera
+
+`SearchEngine.AppHost` vyberá spôsob inštalácie pluginu cez build argument
+`INSTALL_OPENSEARCH_PLUGIN`:
+
+- `true` (domáca konfigurácia): plugin `logstash-output-opensearch` sa stiahne
+  z RubyGems; lokálny súbor `.gem` nie je potrebný.
+- `gem` (PKB): použije sa lokálny súbor
+  `SearchEngine\SearchEngine.AppHost\logstash\drivers\logstash-output-opensearch-2.1.1-java.gem`.
+  Ak chýba, build skončí s hlásením o požadovanom súbore.
+
+V oboch prípadoch musí byť v priečinku `drivers` JDBC ovládač
+`mssql-jdbc-13.6.0.jre11.jar`. Súbory `.gem` a `.jar` sú v `.gitignore`,
+preto sa lokálne závislosti neprenesú klonovaním repozitára.
+
 ## Inkrementálna synchronizácia klientov cez Change Tracking
 
 Pipeline `SearchEngine.AppHost/logstash/pipelines/klient.conf` používa SQL Server
