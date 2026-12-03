@@ -133,7 +133,7 @@ static bool IsTrue(string? value) =>
 
 static async Task InsertGeneratedDataAsync(DatabaseDeployContext dbContext, ILogger logger)
 {
-    const int klientCount = 0;
+    const int klientCount = 1000;
 
     var klienti = Generator.GenerateKlienti(klientCount);
 
